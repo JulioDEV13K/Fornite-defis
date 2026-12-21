@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortnite Chapitre 8 : Infinité - 100 Défis</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police moderne et impactante (Burbank-like via Outfit / Teko) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Teko', 'sans-serif'],
+                    },
+                    colors: {
+                        fnBlue: '#00d2ff',
+                        fnPurple: '#7b2cbf',
+                        fnDark: '#0b0e17',
+                        fnCard: '#151b2b',
+                        fnGold: '#ffcc00',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés pour les animations et l'ambiance Fortnite */
+        body {
+            background-color: #0b0e17;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(123, 44, 191, 0.25), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 210, 255, 0.2), transparent 25%);
+            background-attachment: fixed;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .fn-title {
+            text-shadow: 0 4px 20px rgba(0, 210, 255, 0.5);
+            letter-spacing: 0.05em;
+        }
+
+        .glow-btn {
+            transition: all 0.25s ease;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+        }
+        .glow-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.75);
+        }
+
+        .case-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .case-active {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.6);
+            animation: pulse-glow 2s infinite;
+        }
+        .case-active:hover {
+            transform: scale(1.08);
+        }
+        .case-done {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+        .case-locked {
+            background: rgba(21, 27, 43, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 12px rgba(0, 210, 255, 0.5); }
+            50% { box-shadow: 0 0 24px rgba(0, 210, 255, 0.9); }
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animations du Lama Fortnite & particules */
+        @keyframes float-lama {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-14px) rotate(2deg); }
+        }
+        .lama-float {
+            animation: float-lama 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 12px 24px rgba(123, 44, 191, 0.6));
+        }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+        .bg-particle {
+            position: fixed;
+            bottom: -20px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 0;
+            animation: float-particle linear infinite;
+        }
+
+        @keyframes shine-sweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+        .case-active {
+            overflow: hidden;
+        }
+        .case-active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.55), transparent);
+            animation: shine-sweep 2.5s infinite;
+        }
+
+        /* Checkbox personnalisée */
+        .custom-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- Conteneur des particules d'arrière-plan -->
+    <div id="particles-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- ÉCRAN 1 : ACCUEIL -->
+    <div id="intro-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-center animate-pop relative z-10">
+        <div class="max-w-2xl w-full bg-fnCard/85 backdrop-blur-xl border border-white/15 rounded-3xl p-8 sm:p-12 shadow-[0_0_60px_rgba(123,44,191,0.25)] relative">
+            <!-- Lama de ravitaillement Fortnite (SVG animé) -->
+            <div class="flex justify-center mb-4">
+                <svg class="w-28 h-28 sm:w-32 sm:h-32 lama-float" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Oreilles -->
+                    <path d="M40 24L35 6L49 20L40 24Z" fill="#A855F7" stroke="#E9D5FF" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M54 20L59 4L64 22L54 20Z" fill="#9333EA" stroke="#E9D5FF" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Cou -->
+                    <rect x="40" y="34" width="22" height="32" rx="6" fill="#7E22CE"/>
+                    <!-- Franges colorées du Lama -->
+                    <path d="M38 44H64L60 52H42L38 44Z" fill="#00D2FF"/>
+                    <path d="M39 54H63L59 62H43L39 54Z" fill="#FACC15"/>
+                    <!-- Corps -->
+                    <rect x="34" y="60" width="54" height="32" rx="10" fill="#9333EA"/>
+                    <!-- Rayures du corps -->
+                    <path d="M34 72H88V79H34V72Z" fill="#00D2FF"/>
+                    <path d="M34 79H88V85H34V79Z" fill="#F472B6"/>
+                    <!-- Selle / Sacoche -->
+                    <rect x="50" y="57" width="24" height="22" rx="5" fill="#1E293B" stroke="#FACC15" stroke-width="2.5"/>
+                    <circle cx="62" cy="68" r="3" fill="#FACC15"/>
+                    <!-- Tête -->
+                    <rect x="26" y="20" width="38" height="22" rx="8" fill="#A855F7" stroke="#E9D5FF" stroke-width="2"/>
+                    <!-- Museau -->
+                    <rect x="20" y="27" width="14" height="12" rx="4" fill="#E9D5FF"/>
+                    <circle cx="24" cy="31" r="1.5" fill="#1E1B4B"/>
+                    <circle cx="29" cy="31" r="1.5" fill="#1E1B4B"/>
+                    <!-- Oeil -->
+                    <circle cx="42" cy="29" r="3.5" fill="#FFFFFF"/>
+                    <circle cx="41" cy="29" r="1.8" fill="#0F172A"/>
+                    <!-- Pattes -->
+                    <rect x="40" y="88" width="10" height="20" rx="4" fill="#6B21A8"/>
+                    <rect x="54" y="88" width="10" height="20" rx="4" fill="#7E22CE"/>
+                    <rect x="68" y="88" width="10" height="20" rx="4" fill="#6B21A8"/>
+                    <rect x="78" y="88" width="8" height="18" rx="4" fill="#581C87"/>
+                    <!-- Queue -->
+                    <circle cx="92" cy="68" r="6" fill="#00D2FF"/>
+                </svg>
+            </div>
+
+            <!-- Badge -->
+            <div class="inline-block px-4 py-1.5 rounded-full bg-fnPurple/40 border border-fnPurple/60 text-purple-200 text-xs sm:text-sm font-bold tracking-widest uppercase mb-6">
+                Chapitre 8 : Infinité • Saison 1
+            </div>
+            
+            <!-- Titre -->
+            <h1 class="font-display text-6xl sm:text-8xl font-bold uppercase leading-none mb-4 fn-title bg-gradient-to-r from-white via-cyan-200 to-fnBlue bg-clip-text text-transparent">
+                100 Défis<br>Battle Royale
+            </h1>
+            
+            <!-- Description -->
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-10 max-w-lg mx-auto">
+                Es-tu capable de relever l'ultime marathon du Chapitre 8 ? 
+                <strong class="text-white">100 cases</strong> t'attendent, mais une seule est ouverte au départ. 
+                Clique sur la case active, réussis la mission en jeu, coche-la et débloque la suivante jusqu'au bout !
+            </p>
+            
+            <!-- Boutons Prêt / Quitter -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="btn-ready" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-fnBlue to-blue-600 font-extrabold text-xl uppercase tracking-wider text-slate-950 glow-btn cursor-pointer">
+                    Prêt(e) !
+                </button>
+                <button id="btn-quit" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-white/5 hover:bg-red-500/20 border border-white/15 hover:border-red-500/50 text-slate-300 hover:text-red-300 font-bold text-xl uppercase tracking-wider transition-all cursor-pointer">
+                    Quitter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE FERMETURE (Si l'utilisateur clique sur Quitter) -->
+    <div id="quit-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center animate-pop">
+        <div class="max-w-md w-full bg-fnCard border border-white/10 rounded-3xl p-8 shadow-2xl">
+            <div class="text-5xl mb-4">👋</div>
+            <h2 class="font-display text-4xl font-bold uppercase text-white mb-2">Session Fermée</h2>
+            <p class="text-slate-400 text-sm mb-6">
+                Ton navigateur peut bloquer la fermeture automatique d'un onglet. Tu peux fermer cette page ou revenir si tu changes d'avis !
+            </p>
+            <button id="btn-return" class="px-6 py-3 rounded-xl bg-fnBlue/20 hover:bg-fnBlue/30 border border-fnBlue/50 text-cyan-200 font-bold transition-all cursor-pointer">
+                Revenir au défi
+            </button>
+        </div>
+    </div>
+
+    <!-- ÉCRAN 2 : LA GRILLE DES 100 DÉFIS -->
+    <main id="game-screen" class="hidden flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 animate-pop">
+        
+        <!-- Barre supérieure (Header & Progression) -->
+        <header class="sticky top-3 z-30 bg-fnCard/90 backdrop-blur-lg border border-white/10 rounded-2xl p-4 sm:p-5 mb-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-3">
+                    <!-- Mini Lama dans l'en-tête -->
+                    <svg class="w-11 h-11 lama-float shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 24L35 6L49 20L40 24Z" fill="#A855F7" stroke="#E9D5FF" stroke-width="2"/>
+                        <path d="M54 20L59 4L64 22L54 20Z" fill="#9333EA" stroke="#E9D5FF" stroke-width="2"/>
+                        <rect x="40" y="34" width="22" height="32" rx="6" fill="#7E22CE"/>
+                        <rect x="34" y="60" width="54" height="32" rx="10" fill="#9333EA"/>
+                        <path d="M34 72H88V79H34V72Z" fill="#00D2FF"/>
+                        <rect x="26" y="20" width="38" height="22" rx="8" fill="#A855F7" stroke="#E9D5FF" stroke-width="2"/>
+                        <circle cx="42" cy="29" r="3.5" fill="#FFFFFF"/>
+                        <circle cx="41" cy="29" r="1.8" fill="#0F172A"/>
+                    </svg>
+                    <div>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase leading-none text-white">
+                            100 Défis <span class="text-fnBlue">Ch. 8</span>
+                        </h2>
+                        <p id="status-text" class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Défi actuel : <span class="text-fnBlue font-bold">#1</span>
+                        </p>
+                    </div>
+                </div>
+                <button id="btn-home" class="md:hidden px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-300">
+                    Accueil
+                </button>
+            </div>
+
+            <!-- Barre de progression -->
+            <div class="w-full md:max-w-sm">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-300 uppercase tracking-wider">Progression</span>
+                    <span id="progress-label" class="text-fnGold">0 / 100 (0%)</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-white/10">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-fnBlue via-purple-500 to-emerald-400 transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="hidden md:flex items-center gap-2">
+                <button id="btn-home-desktop" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold uppercase tracking-wider text-slate-300 transition-all cursor-pointer">
+                    Accueil
+                </button>
+            </div>
+        </header>
+
+        <!-- Bannière de victoire (Apparaît quand les 100 défis sont faits) -->
+        <div id="victory-banner" class="hidden mb-8 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 border-2 border-fnGold rounded-3xl p-6 sm:p-8 text-center animate-pop shadow-[0_0_40px_rgba(255,204,0,0.25)]">
+            <div class="text-5xl mb-3">👑</div>
+            <h3 class="font-display text-4xl sm:text-6xl font-bold uppercase text-fnGold mb-2">
+                Victoire Royale ! 100 / 100
+            </h3>
+            <p class="text-slate-200 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                Incroyable ! Tu as validé les 100 défis du Chapitre 8 : Infinité. Tu peux maintenant générer une toute nouvelle série de 100 défis pour recommencer !
+            </p>
+            <button id="btn-regenerate" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-fnGold to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-extrabold text-lg uppercase tracking-wider shadow-lg hover:scale-105 transition-all cursor-pointer">
+                🔄 Régénérer 100 nouveaux défis
+            </button>
+        </div>
+
+        <!-- Grille des 100 cases -->
+        <div id="grid-container" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2.5 sm:gap-3.5">
+            <!-- Les 100 cases seront générées en JavaScript ici -->
+        </div>
+
+        <!-- Petit pied de page avec option de réinitialisation -->
+        <footer class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>Progression sauvegardée automatiquement sur cet appareil.</p>
+            <div class="flex items-center gap-4">
+                <button id="btn-dev-complete" class="hover:text-fnGold transition-colors cursor-pointer underline decoration-dotted">
+                    [Démo] Tout débloquer
+                </button>
+                <button id="btn-reset" class="hover:text-red-400 transition-colors cursor-pointer">
+                    Réinitialiser à zéro
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- MODALE DU DÉFI (Quand on clique sur une case) -->
+    <div id="challenge-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-fnCard border border-fnBlue/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_rgba(0,210,255,0.2)] animate-pop relative">
+            <!-- Bouton fermer -->
+            <button id="modal-close" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 font-bold cursor-pointer">
+                ✕
+            </button>
+
+            <!-- Numéro du défi et Difficulté -->
+            <div class="flex items-center gap-3 mb-4">
+                <span id="modal-badge-num" class="px-3 py-1 rounded-lg bg-fnBlue/20 border border-fnBlue/50 text-fnBlue font-extrabold text-sm">
+                    DÉFI #1
+                </span>
+                <span id="modal-badge-diff" class="px-3 py-1 rounded-lg bg-white/5 text-slate-300 text-xs font-bold uppercase">
+                    Facile
+                </span>
+            </div>
+
+            <!-- Texte du défi -->
+            <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-white leading-snug mb-6">
+                Chargement du défi...
+            </h3>
+
+            <!-- Zone pour cocher le défi -->
+            <label id="modal-check-container" class="flex items-center gap-4 p-4 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-emerald-500/50 cursor-pointer transition-all select-none">
+                <input type="checkbox" id="modal-checkbox" class="custom-checkbox w-6 h-6 rounded-md border-2 border-slate-500 bg-transparent cursor-pointer accent-emerald-500">
+                <div>
+                    <span id="modal-check-text" class="block font-bold text-white text-base">
+                        Défi réussi !
+                    </span>
+                    <span id="modal-check-sub" class="block text-xs text-slate-400">
+                        Coche cette case pour ouvrir la suivante.
+                    </span>
+                </div>
+            </label>
+        </div>
+    </div>
+
+    <!-- Boîte de message toast (remplace alert) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl bg-slate-900 border border-fnBlue/50 text-white font-bold text-sm shadow-2xl">
+    </div>
+
+    <script>
+        // --- BASE DE DONNÉES DES DÉFIS FORTNITE CHAPITRE 8 : INFINITÉ ---
+        const CHALLENGE_TEMPLATES = [
+            { text: "Fais une élimination avec la première arme que tu trouves.", diff: "Facile" },
+            { text: "Trouve 3 coffres en moins d'une minute après l'atterrissage.", diff: "Facile" },
+            { text: "Survis jusqu'au Top 25 sans utiliser aucun véhicule.", diff: "Moyen" },
+            { text: "Élimine un joueur à plus de 50 mètres de distance.", diff: "Moyen" },
+            { text: "Utilise une faille ou un objet de mobilité du Chapitre 8 pour fuir un combat.", diff: "Facile" },
+            { text: "Fais une partie entière avec seulement des armes grises (communes).", diff: "Difficile" },
+            { text: "Remporte un Top 10 avec au moins 4 éliminations.", diff: "Moyen" },
+            { text: "Soigne-toi uniquement avec des fruits, poissons ou feux de camp.", diff: "Moyen" },
+            { text: "Détruis 15 objets de décor avec ta pioche en une seule game.", diff: "Facile" },
+            { text: "Élimine un adversaire avec un fusil à pompe en plein saut.", diff: "Moyen" },
+            { text: "Conduis un véhicule pendant 500 mètres sans t'arrêter.", diff: "Facile" },
+            { text: "Trouve et ouvre un coffre rare (bleu) ou un largage.", diff: "Facile" },
+            { text: "Gagne un duel après avoir été descendu en dessous de 25 PV.", diff: "Difficile" },
+            { text: "Utilise une emote juste après une élimination.", diff: "Facile" },
+            { text: "Atterris au tout dernier moment du bus et atteins le Top 15.", diff: "Moyen" },
+            { text: "Fais 2 éliminations en moins de 30 secondes.", diff: "Difficile" },
+            { text: "Remplis ton inventaire avec 5 objets de la même rareté.", diff: "Moyen" },
+            { text: "Traverse un point d'intérêt nommé sans courir (marche uniquement).", diff: "Moyen" },
+            { text: "Inflige 500 points de dégâts avec une mitraillette en une partie.", diff: "Moyen" },
+            { text: "Fais une élimination avec une arme épique ou légendaire.", diff: "Facile" },
+            { text: "Atteins le Top 5 sans construire (ou sans utiliser de bouclier en Zéro Construction).", diff: "Difficile" },
+            { text: "Ouvre une porte, un coffre et une boîte de munitions dans le même bâtiment.", diff: "Facile" },
+            { text: "Fais un Top 1 (ou Top 2) avec une arme mythique.", diff: "Impossible" },
+            { text: "Survie à un combat en utilisant uniquement des grenades ou explosifs.", diff: "Difficile" },
+            { text: "Recharge 3 armes différentes en plein milieu de la tempête.", diff: "Normale" }
+        ];
+
+        const UNIVERSAL_CHALLENGES = [
+            "DÉFI ULTIME : Fais un Top 1 en Battle Royale Chapitre 8 avec au moins 10 éliminations et une arme mythique !",
+            "DÉFI ULTIME : Remporte une Victoire Royale sans jamais descendre sous les 50 PV et avec 8 éliminations !",
+            "DÉFI ULTIME : Gagne la partie en éliminant le dernier joueur avec le dernier tir de ton chargeur ou à la pioche !"
+        ];
+
+        // --- ÉTAT DE L'APPLICATION ---
+        const STORAGE_KEY = 'fn_ch8_100_defis_state_v1';
+        let state = {
+            unlockedIndex: 0, // 0 = seule la case 1 (index 0) est débloquée
+            challenges: []    // Tableau de 100 objets { id, text, diff, done }
+        };
+        let activeModalIndex = null;
+
+        // --- ÉLÉMENTS DU DOM ---
+        const introScreen = document.getElementById('intro-screen');
+        const quitScreen = document.getElementById('quit-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const gridContainer = document.getElementById('grid-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressLabel = document.getElementById('progress-label');
+        const statusText = document.getElementById('status-text');
+        const victoryBanner = document.getElementById('victory-banner');
+
+        const modal = document.getElementById('challenge-modal');
+        const modalClose = document.getElementById('modal-close');
+        const modalBadgeNum = document.getElementById('modal-badge-num');
+        const modalBadgeDiff = document.getElementById('modal-badge-diff');
+        const modalTitle = document.getElementById('modal-title');
+        const modalCheckbox = document.getElementById('modal-checkbox');
+        const modalCheckText = document.getElementById('modal-check-text');
+        const modalCheckSub = document.getElementById('modal-check-sub');
+        const toastEl = document.getElementById('toast');
+
+        // --- FONCTIONS UTILITAIRES ---
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 2500);
+        }
+
+        function generate100Challenges() {
+            const list = [];
+            const tiers = [
+                { diff: "Facile", maxIndex: 19 },      // #1 à #20
+                { diff: "Normale", maxIndex: 39 },     // #21 à #40
+                { diff: "Moyen", maxIndex: 59 },       // #41 à #60
+                { diff: "Difficile", maxIndex: 79 },   // #61 à #80
+                { diff: "Impossible", maxIndex: 98 }   // #81 à #99
+            ];
+
+            for (let i = 0; i < 100; i++) {
+                // Seul le 100ème défi (index 99) est de niveau "Universelle"
+                if (i === 99) {
+                    const uniText = UNIVERSAL_CHALLENGES[Math.floor(Math.random() * UNIVERSAL_CHALLENGES.length)];
+                    list.push({
+                        id: 100,
+                        text: uniText,
+                        diff: "Universelle",
+                        done: false
+                    });
+                } else {
+                    const tier = tiers.find(t => i <= t.maxIndex);
+                    const targetDiff = tier ? tier.diff : "Impossible";
+
+                    // On cherche d'abord les défis correspondant exactement à ce niveau
+                    let matchingPool = CHALLENGE_TEMPLATES.filter(t => t.diff === targetDiff);
+                    if (matchingPool.length === 0) {
+                        matchingPool = CHALLENGE_TEMPLATES;
+                    }
+
+                    const randomTemplate = matchingPool[Math.floor(Math.random() * matchingPool.length)];
+                    list.push({
+                        id: i + 1,
+                        text: randomTemplate.text,
+                        diff: targetDiff,
+                        done: false
+                    });
+                }
+            }
+            return list;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Impossible de sauvegarder dans localStorage", e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.challenges) && parsed.challenges.length === 100) {
+                        state = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Erreur de chargement", e);
+            }
+            // Sinon, on initialise une nouvelle série
+            state = {
+                unlockedIndex: 0,
+                challenges: generate100Challenges()
+            };
+            saveState();
+        }
+
+        function getDifficultyColor(diff) {
+            switch(diff) {
+                case 'Facile': return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                case 'Normale': return 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                case 'Moyen': return 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                case 'Difficile': return 'bg-orange-500/20 text-orange-300 border border-orange-500/40';
+                case 'Impossible': return 'bg-red-500/20 text-red-300 border border-red-500/40';
+                case 'Universelle': return 'bg-gradient-to-r from-purple-600/40 via-pink-500/40 to-amber-500/40 text-yellow-200 border border-fnGold shadow-[0_0_12px_rgba(255,204,0,0.4)]';
+                default: return 'bg-white/10 text-slate-300';
+            }
+        }
+
+        // --- RENDU DE LA GRILLE ET DE LA PROGRESSION ---
+        function renderGrid() {
+            gridContainer.innerHTML = '';
+            let doneCount = 0;
+
+            state.challenges.forEach((ch, index) => {
+                if (ch.done) doneCount++;
+
+                const isDone = ch.done;
+                const isActive = !isDone && index === state.unlockedIndex;
+                const isLocked = !isDone && index > state.unlockedIndex;
+
+                const btn = document.createElement('button');
+                btn.className = `case-card aspect-square rounded-2xl flex flex-col items-center justify-center p-2 relative select-none cursor-pointer ${
+                    isDone ? 'case-done text-white' :
+                    isActive ? 'case-active text-slate-950 font-black' :
+                    'case-locked text-slate-500 opacity-75 cursor-not-allowed'
+                }`;
+
+                if (isDone) {
+                    btn.innerHTML = `
+                        <span class="text-xs font-bold opacity-80">#${ch.id}</span>
+                        <span class="text-2xl leading-none mt-1">✓</span>
+                    `;
+                } else if (isActive) {
+                    btn.innerHTML = `
+                        <span class="text-[10px] uppercase font-extrabold tracking-wider opacity-80">Défi</span>
+                        <span class="font-display text-3xl sm:text-4xl font-bold leading-none">${ch.id}</span>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <span class="text-xs font-bold opacity-60">${ch.id}</span>
+                        <span class="text-base mt-0.5 opacity-60">🔒</span>
+                    `;
+                }
+
+                btn.addEventListener('click', () => {
+                    if (isLocked) {
+                        showToast(`Termine d'abord le défi #${state.unlockedIndex + 1} !`);
+                        return;
+                    }
+                    openModal(index);
+                });
+
+                gridContainer.appendChild(btn);
+            });
+
+            // Mise à jour de la barre de progression
+            const percent = Math.round((doneCount / 100) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressLabel.textContent = `${doneCount} / 100 (${percent}%)`;
+
+            if (doneCount === 100) {
+                statusText.innerHTML = `<span class="text-fnGold font-bold">Tous les défis sont terminés !</span>`;
+                victoryBanner.classList.remove('hidden');
+            } else {
+                statusText.innerHTML = `Défi actuel : <span class="text-fnBlue font-bold">#${state.unlockedIndex + 1}</span>`;
+                victoryBanner.classList.add('hidden');
+            }
+        }
+
+        // --- GESTION DE LA MODALE ---
+        function openModal(index) {
+            activeModalIndex = index;
+            const ch = state.challenges[index];
+
+            modalBadgeNum.textContent = `DÉFI #${ch.id}`;
+            modalBadgeDiff.textContent = ch.diff;
+            modalBadgeDiff.className = `px-3 py-1 rounded-lg text-xs font-bold uppercase ${getDifficultyColor(ch.diff)}`;
+            modalTitle.textContent = ch.text;
+
+            modalCheckbox.checked = ch.done;
+            modalCheckbox.disabled = ch.done; // Une fois coché, il reste validé
+
+            if (ch.done) {
+                modalCheckText.textContent = "Défi déjà validé !";
+                modalCheckSub.textContent = "Bien joué, la case suivante est ouverte.";
+            } else {
+                modalCheckText.textContent = "J'ai réussi ce défi !";
+                modalCheckSub.textContent = ch.id === 100 
+                    ? "Coche pour décrocher la Victoire Royale !" 
+                    : `Coche pour débloquer la case #${ch.id + 1}.`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            activeModalIndex = null;
+        }
+
+        modalCheckbox.addEventListener('change', () => {
+            if (activeModalIndex === null) return;
+            const ch = state.challenges[activeModalIndex];
+
+            if (modalCheckbox.checked && !ch.done) {
+                ch.done = true;
+                if (activeModalIndex === state.unlockedIndex && state.unlockedIndex < 99) {
+                    state.unlockedIndex++;
+                }
+                saveState();
+                renderGrid();
+                launchMiniConfetti();
+
+                setTimeout(() => {
+                    closeModal();
+                    if (ch.id === 100) {
+                        showToast("👑 INCROYABLE ! Tu as terminé les 100 défis !");
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else {
+                        showToast(`Défi #${ch.id} réussi ! Case #${ch.id + 1} débloquée !`);
+                    }
+                }, 350);
+            }
+        });
+
+        // --- EFFETS VISUELS : PARTICULES & CONFETTIS ---
+        function initParticles() {
+            const container = document.getElementById('particles-bg');
+            if (!container) return;
+            const colors = ['#00d2ff', '#a855f7', '#ffcc00', '#10b981'];
+            for (let i = 0; i < 18; i++) {
+                const p = document.createElement('div');
+                p.className = 'bg-particle';
+                const size = Math.random() * 8 + 4;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.animationDuration = `${Math.random() * 12 + 8}s`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                container.appendChild(p);
+            }
+        }
+
+        function launchMiniConfetti() {
+            const colors = ['#00d2ff', '#ffcc00', '#a855f7', '#10b981', '#ffffff'];
+            for (let i = 0; i < 24; i++) {
+                const c = document.createElement('div');
+                c.style.position = 'fixed';
+                c.style.left = '50%';
+                c.style.top = '50%';
+                c.style.width = '10px';
+                c.style.height = '10px';
+                c.style.borderRadius = '2px';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.pointerEvents = 'none';
+                c.style.zIndex = '100';
+                document.body.appendChild(c);
+
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 180 + 60;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist - 40;
+
+                c.animate([
+                    { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.4) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 700 + Math.random() * 300,
+                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
+                }).onfinish = () => c.remove();
+            }
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // --- NAVIGATION ENTRE LES ÉCRANS ---
+        document.getElementById('btn-ready').addEventListener('click', () => {
+            introScreen.classList.add('hidden');
+            quitScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            renderGrid();
+        });
+
+        document.getElementById('btn-quit').addEventListener('click', () => {
+            // Tente de fermer la fenêtre, et affiche l'écran de fermeture si le navigateur bloque
+            window.close();
+            introScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            quitScreen.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-return').addEventListener('click', () => {
+            quitScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+        });
+
+        const goHome = () => {
+            gameScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+        };
+        document.getElementById('btn-home').addEventListener('click', goHome);
+        document.getElementById('btn-home-desktop').addEventListener('click', goHome);
+
+        // --- RÉGÉNÉRER / RÉINITIALISER / DÉMO ---
+        document.getElementById('btn-regenerate').addEventListener('click', () => {
+            state = {
+                unlockedIndex: 0,
+                challenges: generate100Challenges()
+            };
+            saveState();
+            renderGrid();
+            showToast("🔄 100 nouveaux défis ont été générés !");
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            state = {
+                unlockedIndex: 0,
+                challenges: generate100Challenges()
+            };
+            saveState();
+            renderGrid();
+            showToast("Progression remise à zéro.");
+        });
+
+        document.getElementById('btn-dev-complete').addEventListener('click', () => {
+            state.challenges.forEach(c => c.done = true);
+            state.unlockedIndex = 99;
+            saveState();
+            renderGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("Mode Démo : 100/100 validés !");
+        });
+
+        // Initialisation au chargement
+        initParticles();
+        loadState();
+    </script>
+</body>
+</html>
